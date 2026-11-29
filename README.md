@@ -8,7 +8,6 @@ sing-box 可直接使用的规则集（rule-set），收录 Gemini / Google AI �
 | --- | --- |
 | [`gemini.json`](gemini.json) | sing-box rule-set 源格式（`version: 1`），Gemini 相关域名，共 20 条 |
 | [`gemini.srs`](gemini.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`gemini.list`](gemini.list) | 上游 Clash 格式原文，仅作对照，sing-box 不能直接加载 |
 | [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON，把根目录下每个 `*.json` 编译成同名 `.srs` |
 
 ## 规则来源
@@ -19,8 +18,12 @@ sing-box 可直接使用的规则集（rule-set），收录 Gemini / Google AI �
 https://raw.githubusercontent.com/cjsl99/ACL4SSR/refs/heads/main/Clash/gemini.list
 ```
 
-原始为 Clash 规则列表，本仓库将其转换为 sing-box 的 [rule-set 源格式](https://sing-box.sagernet.org/configuration/rule-set/source-format/)。
-转换映射关系：
+上游是 Clash 规则列表。仓库只收录转换后的 sing-box 源格式，Clash 原文不入库，来源以本节链接为准。
+本仓库将其转换为 sing-box 的 [rule-set 源格式](https://sing-box.sagernet.org/configuration/rule-set/source-format/)。
+
+若上游本身已是 sing-box rule-set 源格式（`{"version": ..., "rules": [...]}`），则原样收录，不做转换。
+
+Clash → sing-box 的转换映射关系：
 
 | Clash | sing-box |
 | --- | --- |
@@ -111,6 +114,7 @@ sing-box rule-set compile --output gemini.srs gemini.json
 - 本规则集只含域名规则，不含 IP 段；如遇裸 IP 或 DNS over IP 场景，需自行补充 `ip_cidr`。
 - `version: 1` 兼容 sing-box 1.8 及以上所有版本。规则仅使用 domain 类字段，无需更高版本号（2 起为 `domain_suffix` 的二进制内存优化，4/5 对应 1.13/1.14 新增字段）。
 - 上游列表更新后需手动同步 `gemini.json`，CI 只负责编译，不负责跟随上游。
+- 仓库只保存 sing-box 源格式（`.json`）与 CI 产物（`.srs`）；Clash 原文一律不上传，来源写在 README 中。
 
 ## 许可
 
