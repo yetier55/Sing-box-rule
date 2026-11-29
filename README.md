@@ -9,7 +9,7 @@ sing-box 可直接使用的规则集（rule-set），收录 Gemini / Google AI �
 | [`gemini.json`](gemini.json) | sing-box rule-set 源格式（`version: 1`），Gemini 相关域名，共 20 条 |
 | [`gemini.srs`](gemini.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`gemini.list`](gemini.list) | 上游 Clash 格式原文，仅作对照，sing-box 不能直接加载 |
-| [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON 并重新编译 `gemini.srs` |
+| [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON，把根目录下每个 `*.json` 编译成同名 `.srs` |
 
 ## 规则来源
 
@@ -101,7 +101,7 @@ sing-box rule-set compile --output gemini.srs gemini.json
 
 1. 校验仓库内所有 `.json` 的语法；
 2. 从 [SagerNet/sing-box](https://github.com/SagerNet/sing-box) 最新 release 下载 `linux-amd64` 内核（用 release 重定向解析版本号，不依赖 API 限额）；
-3. 执行 `sing-box rule-set compile`；
+3. 对根目录下每个 `*.json` 执行 `sing-box rule-set compile`，产出同名 `.srs`；
 4. 产物有变化时由 bot 提交回 `main`。
 
 `paths-ignore` 与 `if: github.actor != 'github-actions[bot]'` 双重保险，避免机器人提交自身触发下一轮。
