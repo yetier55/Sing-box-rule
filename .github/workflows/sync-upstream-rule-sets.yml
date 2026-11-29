@@ -91,10 +91,32 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- *.json *.srs README.md
-          if git diff --cached --quiet; then
-            echo "无变化，跳过提交"
-            exit 0
-          fi
-          git commit -m "chore: 同步上游规则集 ${CHANGED} [skip ci]"
-          git push
+
+          # 先备份本次结果，再对齐远端最新提交重新叠加，避免并发推送（如 build.yml 的编译机器人）导致 fetch first
+          staging=$(mktemp -d)
+          files=""
+          for name in $CHANGED; do
+            files="$files $name.json $name.srs"
+          done
+          files="$files README.md"
+          for f in $files; do cp -- "$f" "$staging/$f"; done
+
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            for f in $files; do cp -- "$staging/$f" "$f"; done
+            git add -- $files
+            if git diff --cached --quiet; then
+              echo "上游内容与仓库一致，无需提交"
+              exit 0
+            fi
+            git commit --quiet -m "chore: 同步上游规则集 ${CHANGED} [skip ci]"
+            if git push --quiet origin HEAD:main; then
+              echo "已推送 $(git log -1 --format=%h)"
+              exit 0
+            fi
+            echo "推送竞争，第 ${attempt} 次重试"
+            sleep 5
+          done
+          echo "多次重试仍无法推送" >&2
+          exit 1
