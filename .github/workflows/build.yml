@@ -33,12 +33,15 @@ jobs:
       - name: Download sing-box
         run: |
           set -euo pipefail
-          url=$(curl -sSL https://api.github.com/repos/SagerNet/sing-box/releases/latest \
-                | python3 -c "import json,sys;d=json.load(sys.stdin);print(next(a['browser_download_url'] for a in d['assets'] if a['name'].endswith('linux-amd64.tar.gz')))")
-          echo "sing-box: $url"
-          curl -sSL "$url" -o sing-box.tar.gz
+          tag=$(curl -sIL -o /dev/null -w '%{url_effective}' https://github.com/SagerNet/sing-box/releases/latest | sed 's|.*/tag/||')
+          echo "latest tag: $tag"
+          url="https://github.com/SagerNet/sing-box/releases/download/${tag}/sing-box-${tag#v}-linux-amd64.tar.gz"
+          echo "download: $url"
+          curl -fsSL "$url" -o sing-box.tar.gz
+          ls -l sing-box.tar.gz
           tar -xzf sing-box.tar.gz
           dir=$(tar -tzf sing-box.tar.gz | head -1 | cut -d/ -f1)
+          echo "binary dir: $dir"
           echo "$PWD/$dir" >> "$GITHUB_PATH"
 
       - name: Compile
