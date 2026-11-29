@@ -1,0 +1,96 @@
+name: Sync upstream rule-sets
+
+# 每天 UTC 20:00（北京时间次日 04:00）检查 DustinWin 上游是否有更新，
+# 仅同步 ai / cn / cnip / fakeip-filter / private / privateip 六套规则集。
+on:
+  schedule:
+    - cron: "0 20 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-rule-sets
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      UPSTREAM: https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset
+      RULESETS: ai cn cnip fakeip-filter private privateip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect upstream changes
+        id: diff
+        run: |
+          set -euo pipefail
+          mkdir -p upstream
+          changed=()
+          for name in $RULESETS; do
+            echo "==> 下载 $name.json"
+            curl -fsSL --retry 3 -H "Cache-Control: no-cache" \
+              "$UPSTREAM/$name.json" -o "upstream/$name.json"
+            python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" \
+              "upstream/$name.json"
+            if cmp -s "upstream/$name.json" "$name.json"; then
+              echo "未变化: $name"
+            else
+              echo "发现更新: $name"
+              cp "upstream/$name.json" "$name.json"
+              changed+=("$name")
+            fi
+          done
+          if [ ${#changed[@]} -eq 0 ]; then
+            echo "changed=" >> "$GITHUB_OUTPUT"
+            echo "上游无更新"
+          else
+            echo "changed=${changed[*]}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download sing-box
+        if: steps.diff.outputs.changed != ''
+        run: |
+          set -euo pipefail
+          tag=$(curl -fsIL -o /dev/null -w '%{url_effective}' \
+            https://github.com/SagerNet/sing-box/releases/latest | sed 's|.*/tag/||')
+          test -n "$tag"
+          echo "latest tag: $tag"
+          url="https://github.com/SagerNet/sing-box/releases/download/${tag}/sing-box-${tag#v}-linux-amd64.tar.gz"
+          curl -fsSL --retry 3 "$url" -o sing-box.tar.gz
+          mkdir -p sb
+          tar -xzf sing-box.tar.gz -C sb --strip-components=1
+          echo "$PWD/sb" >> "$GITHUB_PATH"
+
+      - name: Compile changed rule-sets
+        if: steps.diff.outputs.changed != ''
+        env:
+          CHANGED: ${{ steps.diff.outputs.changed }}
+        run: |
+          set -euo pipefail
+          sing-box version
+          for name in $CHANGED; do
+            echo "compile: $name.json -> $name.srs"
+            sing-box rule-set compile --output "$name.srs" "$name.json"
+            ls -l "$name.srs"
+          done
+
+      - name: Commit and push
+        if: steps.diff.outputs.changed != ''
+        env:
+          CHANGED: ${{ steps.diff.outputs.changed }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- *.json *.srs
+          if git diff --cached --quiet; then
+            echo "无变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "chore: 同步上游规则集 ${CHANGED} [skip ci]"
+          git push
