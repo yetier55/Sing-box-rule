@@ -1,7 +1,8 @@
 name: Sync upstream rule-sets
 
-# 每天 UTC 20:00（北京时间次日 04:00）检查 DustinWin 上游是否有更新，
-# 仅同步 ai / cn / cnip / fakeip-filter / private / privateip 六套规则集。
+# 每天 UTC 20:00（北京时间次日 04:00）检查上游是否有更新。
+# ai / cn / cnip / fakeip-filter / private / privateip 六套来自 DustinWin release（$UPSTREAM/<name>.json），
+# ads / googleip / fcm / google / gemini 五套各有独立上游地址，见 Detect 步的 EXTRA_URLS 映射。
 on:
   schedule:
     - cron: "0 20 * * *"
@@ -20,7 +21,7 @@ jobs:
     timeout-minutes: 20
     env:
       UPSTREAM: https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset
-      RULESETS: ai cn cnip fakeip-filter private privateip
+      RULESETS: ai cn cnip fakeip-filter private privateip ads googleip fcm google gemini
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,11 +31,20 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p upstream
+          # 独立上游地址的规则集；未列出的名字默认取 $UPSTREAM/<name>.json
+          declare -A EXTRA_URLS=(
+            [ads]="https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblocksingbox.json"
+            [googleip]="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/google.json"
+            [fcm]="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/googlefcm.json"
+            [google]="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/google.json"
+            [gemini]="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/google-gemini.json"
+          )
           changed=()
           for name in $RULESETS; do
-            echo "==> 下载 $name.json"
+            url="${EXTRA_URLS[$name]:-$UPSTREAM/$name.json}"
+            echo "==> 下载 $name.json ($url)"
             curl -fsSL --retry 3 -H "Cache-Control: no-cache" \
-              "$UPSTREAM/$name.json" -o "upstream/$name.json"
+              "$url" -o "upstream/$name.json"
             python3 -c "import json,sys; json.load(open(sys.argv[1], encoding='utf-8'))" \
               "upstream/$name.json"
             if cmp -s "upstream/$name.json" "$name.json"; then

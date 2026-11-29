@@ -29,7 +29,7 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`fcm.json`](fcm.json) | Google FCM 推送域名，共 12 条（12 个 `domain`） |
 | [`fcm.srs`](fcm.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON，把根目录下每个 `*.json` 编译成同名 `.srs` |
-| [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，六个规则集有更新时自动同步并重新编译 |
+| [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，全部 11 套规则集有更新时自动同步并重新编译 |
 
 ## 规则来源
 
@@ -219,9 +219,9 @@ sing-box rule-set compile --output cn.srs cn.json
 
 ### 每日同步上游
 
-`.github/workflows/sync-upstream-rule-sets.yml` 每天 UTC 20:00（北京时间 04:00）运行，只处理 `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 六套：
+`.github/workflows/sync-upstream-rule-sets.yml` 每天 UTC 20:00（北京时间 04:00）运行，处理全部 11 套规则集：
 
-1. 从上游 release 下载六个 `.json`，与仓库内文件逐字节比对；
+1. 按各自上游地址下载 `.json`（DustinWin release 六套走统一 release 地址，`ads`、`google`、`googleip`、`fcm`、`gemini` 走 workflow 里 `EXTRA_URLS` 映射的独立地址），与仓库内文件逐字节比对；
 2. 有变化的文件覆盖后先做 JSON 语法校验，再用最新 sing-box 编译成 `.srs`；
 3. 把 `.json` 与 `.srs` 放在同一个提交里推送（提交信息带 `[skip ci]`，不再触发 `build.yml` 重复编译）。
 
@@ -230,7 +230,7 @@ sing-box rule-set compile --output cn.srs cn.json
 ## 注意
 
 - `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`ads` 为 `version: 3`，需要 **sing-box 1.11.0 及以上**；`googleip`、`fcm`、`google`、`gemini` 为 `version: 2`，需要 **sing-box 1.10.0 及以上**。
-- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 六套由每日同步任务跟随上游；`ads`、`googleip`、`fcm`、`google`、`gemini` 不在同步范围，上游更新后仍需手动替换。
+- 全部 11 套规则集均由每日同步任务跟随上游，上游更新后无需手动替换。
 - `cn.json` 约 2.5 MB、`cnip.json` 约 250 KB，源格式适合本地自行编译；日常订阅建议用体积更小的 `.srs`。
 - 仓库只保存 sing-box 源格式（`.json`）与 CI 产物（`.srs`）；Clash 原文一律不上传，来源写在 README 中。
 

@@ -7,7 +7,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-NAMES = ["ai", "cn", "cnip", "fakeip-filter", "private", "privateip"]
+NAMES = ["ai", "cn", "cnip", "fakeip-filter", "private", "privateip", "ads", "google", "googleip", "fcm", "gemini"]
 LABELS = {
     "ai": "AI 服务域名",
     "cn": "中国大陆域名",
@@ -15,6 +15,11 @@ LABELS = {
     "fakeip-filter": "FakeIP 过滤域名",
     "private": "私有 / 本地域名",
     "privateip": "私有 / 保留 IP 段",
+    "ads": "广告拦截域名",
+    "google": "Google 域名",
+    "googleip": "Google IP 段",
+    "fcm": "Google FCM 推送域名",
+    "gemini": "Gemini / Google AI 相关域名",
 }
 ORDER = ["domain", "domain_keyword", "domain_suffix", "ip_cidr"]
 
