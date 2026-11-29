@@ -1,27 +1,49 @@
 # Sing-box-rule
 
-sing-box 可直接使用的规则集（rule-set），收录 Gemini / Google AI 相关域名。
+sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤，以及 Gemini / Google AI 相关域名。
 
 ## 文件说明
 
 | 文件 | 说明 |
 | --- | --- |
-| [`gemini.json`](gemini.json) | sing-box rule-set 源格式（`version: 1`），Gemini 相关域名，共 20 条 |
+| [`ai.json`](ai.json) | AI 服务域名，共 229 条（34 个 `domain` + 4 个 `domain_keyword` + 191 个 `domain_suffix`） |
+| [`ai.srs`](ai.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`cn.json`](cn.json) | 中国大陆域名，共 109682 条（6 个 `domain` + 109676 个 `domain_suffix`） |
+| [`cn.srs`](cn.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 9534 条 `ip_cidr` |
+| [`cnip.srs`](cnip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`fakeip-filter.json`](fakeip-filter.json) | FakeIP 过滤域名，共 557 条（467 个 `domain` + 90 个 `domain_suffix`） |
+| [`fakeip-filter.srs`](fakeip-filter.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`private.json`](private.json) | 私有 / 本地域名，共 141 条（18 个 `domain` + 123 个 `domain_suffix`） |
+| [`private.srs`](private.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`privateip.json`](privateip.json) | 私有 / 保留 IP 段，共 28 条 `ip_cidr` |
+| [`privateip.srs`](privateip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`gemini.json`](gemini.json) | Gemini / Google AI 相关域名，共 20 条 |
 | [`gemini.srs`](gemini.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON，把根目录下每个 `*.json` 编译成同名 `.srs` |
 
 ## 规则来源
 
-上游为 [cjsl99/ACL4SSR](https://github.com/cjsl99/ACL4SSR) 的 `Clash/gemini.list`：
+### DustinWin/ruleset_geodata（直接收录，未做转换）
+
+`ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 六套规则集来自上游 release：
+
+```text
+https://github.com/DustinWin/ruleset_geodata/releases/tag/sing-box-ruleset
+https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/<name>.json
+```
+
+上游发布的就是 sing-box [rule-set 源格式](https://sing-box.sagernet.org/configuration/rule-set/source-format/)（`version: 5`），本仓库原样收录，未改写字段、未合并规则。
+
+### cjsl99/ACL4SSR（Clash 转换）
+
+`gemini` 的上游是 Clash 规则列表：
 
 ```text
 https://raw.githubusercontent.com/cjsl99/ACL4SSR/refs/heads/main/Clash/gemini.list
 ```
 
-上游是 Clash 规则列表。仓库只收录转换后的 sing-box 源格式，Clash 原文不入库，来源以本节链接为准。
-本仓库将其转换为 sing-box 的 [rule-set 源格式](https://sing-box.sagernet.org/configuration/rule-set/source-format/)。
-
-若上游本身已是 sing-box rule-set 源格式（`{"version": ..., "rules": [...]}`），则原样收录，不做转换。
+仓库只收录转换后的 sing-box 源格式，Clash 原文不入库，来源以本节链接为准。
 
 Clash → sing-box 的转换映射关系：
 
@@ -37,12 +59,54 @@ Clash 列表语义是「任一规则命中即匹配」，sing-box 单条规则�
 
 ### 二进制规则集（推荐）
 
-体积最小、解析最快，由本仓库 CI 自动生成并随 `gemini.json` 的每次改动更新：
+体积最小、解析最快，由本仓库 CI 自动生成并随对应 `.json` 的每次改动更新：
 
 ```json
 {
   "route": {
     "rule_set": [
+      {
+        "type": "remote",
+        "tag": "ai",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/ai.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "cn",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/cn.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "cnip",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/cnip.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "fakeip-filter",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/fakeip-filter.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "private",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/private.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "privateip",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/privateip.srs",
+        "update_interval": "1d"
+      },
       {
         "type": "remote",
         "tag": "gemini",
@@ -53,24 +117,30 @@ Clash 列表语义是「任一规则命中即匹配」，sing-box 单条规则�
     ],
     "rules": [
       {
-        "rule_set": "gemini",
+        "rule_set": ["ai", "gemini"],
         "outbound": "proxy"
+      },
+      {
+        "rule_set": ["cn", "cnip", "private", "privateip"],
+        "outbound": "direct"
       }
     ]
   }
 }
 ```
 
+`fakeip-filter` 通常用在 `dns.rules` 中，放在 FakeIP 规则之前，命中的域名改用真实 DNS 解析（例如 `"server": "local"`），不分配 FakeIP 地址。
+
 ### 源格式订阅
 
-不依赖 `.srs` 产物时可直接加载 JSON：
+不依赖 `.srs` 产物时可直接加载 JSON，把上面对应 `remote` 块的 `format` 改为 `source`：
 
 ```json
 {
   "type": "remote",
-  "tag": "gemini",
+  "tag": "cn",
   "format": "source",
-  "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/gemini.json",
+  "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/cn.json",
   "update_interval": "1d"
 }
 ```
@@ -84,18 +154,18 @@ Clash 列表语义是「任一规则命中即匹配」，sing-box 单条规则�
 ```json
 {
   "type": "local",
-  "tag": "gemini",
+  "tag": "cn",
   "format": "binary",
-  "path": "/path/to/gemini.srs"
+  "path": "/path/to/cn.srs"
 }
 ```
 
-本地加载 `gemini.json` 时把 `format` 改为 `source`。
+本地加载 `cn.json` 时把 `format` 改为 `source`。
 
 ### 本地手动编译
 
 ```bash
-sing-box rule-set compile --output gemini.srs gemini.json
+sing-box rule-set compile --output cn.srs cn.json
 ```
 
 ## 自动构建
@@ -111,11 +181,11 @@ sing-box rule-set compile --output gemini.srs gemini.json
 
 ## 注意
 
-- 本规则集只含域名规则，不含 IP 段；如遇裸 IP 或 DNS over IP 场景，需自行补充 `ip_cidr`。
-- `version: 1` 兼容 sing-box 1.8 及以上所有版本。规则仅使用 domain 类字段，无需更高版本号（2 起为 `domain_suffix` 的二进制内存优化，4/5 对应 1.13/1.14 新增字段）。
-- 上游列表更新后需手动同步 `gemini.json`，CI 只负责编译，不负责跟随上游。
+- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`gemini.json` 为 `version: 1`，兼容 sing-box 1.8 及以上。
+- 规则集是同步时的上游快照。上游更新后需重新下载对应 `.json` 替换，CI 只负责编译，不负责跟随上游。
+- `cn.json` 约 2.5 MB、`cnip.json` 约 250 KB，源格式适合本地自行编译；日常订阅建议用体积更小的 `.srs`。
 - 仓库只保存 sing-box 源格式（`.json`）与 CI 产物（`.srs`）；Clash 原文一律不上传，来源写在 README 中。
 
 ## 许可
 
-规则内容版权归上游 [cjsl99/ACL4SSR](https://github.com/cjsl99/ACL4SSR) 所有，本仓库仅做格式转换，供个人配置使用。
+`gemini` 规则内容版权归上游 [cjsl99/ACL4SSR](https://github.com/cjsl99/ACL4SSR) 所有；其余规则内容版权归上游 [DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata) 所有。本仓库仅做格式收录与转换，供个人配置使用。
