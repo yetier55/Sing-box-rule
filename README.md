@@ -1,4 +1,4 @@
-<# Sing-box-rule
+# Sing-box-rule
 
 sing-box 可直接使用的规则集（rule-set），收录 Gemini / Google AI 相关域名。
 
