@@ -1,6 +1,6 @@
 # Sing-box-rule
 
-sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤，以及 Gemini / Google AI 相关域名。
+sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤、广告拦截，以及 Google / Gemini 相关域名与 IP。
 
 ## 文件说明
 
@@ -18,8 +18,16 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`private.srs`](private.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`privateip.json`](privateip.json) | 私有 / 保留 IP 段，共 28 条 `ip_cidr` |
 | [`privateip.srs`](privateip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`gemini.json`](gemini.json) | Gemini / Google AI 相关域名，共 20 条 |
+| [`gemini.json`](gemini.json) | Gemini / Google AI 相关域名，共 50 条（16 个 `domain` + 34 个 `domain_suffix`） |
 | [`gemini.srs`](gemini.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`ads.json`](ads.json) | 广告拦截域名，共 241657 条（241657 个 `domain_suffix`） |
+| [`ads.srs`](ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`google.json`](google.json) | Google 域名，共 1081 条（239 个 `domain` + 840 个 `domain_suffix` + 2 个 `domain_regex`） |
+| [`google.srs`](google.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`googleip.json`](googleip.json) | Google IP 段，共 6915 条 `ip_cidr` |
+| [`googleip.srs`](googleip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`fcm.json`](fcm.json) | Google FCM 推送域名，共 12 条（12 个 `domain`） |
+| [`fcm.srs`](fcm.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON，把根目录下每个 `*.json` 编译成同名 `.srs` |
 | [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，六个规则集有更新时自动同步并重新编译 |
 
@@ -36,25 +44,24 @@ https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/
 
 上游发布的就是 sing-box [rule-set 源格式](https://sing-box.sagernet.org/configuration/rule-set/source-format/)（`version: 5`），本仓库原样收录，未改写字段、未合并规则。
 
-### cjsl99/ACL4SSR（Clash 转换）
+### 217heidai/adblockfilters（直接收录，未做转换）
 
-`gemini` 的上游是 Clash 规则列表：
+`ads` 来自上游已编译好的 sing-box 源格式规则集（`version: 3`）：
 
 ```text
-https://raw.githubusercontent.com/cjsl99/ACL4SSR/refs/heads/main/Clash/gemini.list
+https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblocksingbox.json
 ```
 
-仓库只收录转换后的 sing-box 源格式，Clash 原文不入库，来源以本节链接为准。
+### MetaCubeX/meta-rules-dat（直接收录，未做转换）
 
-Clash → sing-box 的转换映射关系：
+`googleip`、`fcm`、`google`、`gemini` 来自上游 `sing` 分支的 sing-box 源格式规则集（`version: 2`），原样收录，未改写字段：
 
-| Clash | sing-box |
-| --- | --- |
-| `DOMAIN-SUFFIX,x` | `domain_suffix: ["x"]` |
-| `DOMAIN,x` | `domain: ["x"]` |
-| `DOMAIN-KEYWORD,x` | `domain_keyword: ["x"]` |
-
-Clash 列表语义是「任一规则命中即匹配」，sing-box 单条规则内 `domain || domain_suffix || domain_keyword` 同样是「或」关系，因此 20 条按类型归并为 3 条 rule 对象后语义不变。
+```text
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/google.json        → googleip
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/googlefcm.json   → fcm
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/google.json      → google
+https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/google-gemini.json → gemini
+```
 
 ## 使用方式
 
@@ -114,11 +121,39 @@ Clash 列表语义是「任一规则命中即匹配」，sing-box 单条规则�
         "format": "binary",
         "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/gemini.srs",
         "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "ads",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/ads.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "google",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/google.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "googleip",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/googleip.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "fcm",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/fcm.srs",
+        "update_interval": "1d"
       }
     ],
     "rules": [
       {
-        "rule_set": ["ai", "gemini"],
+        "rule_set": ["ai", "gemini", "google", "googleip", "fcm"],
         "outbound": "proxy"
       },
       {
@@ -131,6 +166,8 @@ Clash 列表语义是「任一规则命中即匹配」，sing-box 单条规则�
 ```
 
 `fakeip-filter` 通常用在 `dns.rules` 中，放在 FakeIP 规则之前，命中的域名改用真实 DNS 解析（例如 `"server": "local"`），不分配 FakeIP 地址。
+
+`ads` 用于广告拦截，在 `rules` 最前面加 `{"rule_set": ["ads"], "action": "reject"}` 即可（sing-box 1.11 及以上；旧版本用 `"outbound": "block"`）。`fcm` 为 Google FCM 推送域名，需要推送直连或走代理时单独引用，避免被 `ads` 误拦可按需调整顺序。
 
 ### 源格式订阅
 
@@ -192,11 +229,11 @@ sing-box rule-set compile --output cn.srs cn.json
 
 ## 注意
 
-- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`gemini.json` 为 `version: 1`，兼容 sing-box 1.8 及以上。
-- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 六套由每日同步任务跟随上游；`gemini` 不在同步范围，上游更新后仍需手动替换。
+- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`ads` 为 `version: 3`，需要 **sing-box 1.11.0 及以上**；`googleip`、`fcm`、`google`、`gemini` 为 `version: 2`，需要 **sing-box 1.10.0 及以上**。
+- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 六套由每日同步任务跟随上游；`ads`、`googleip`、`fcm`、`google`、`gemini` 不在同步范围，上游更新后仍需手动替换。
 - `cn.json` 约 2.5 MB、`cnip.json` 约 250 KB，源格式适合本地自行编译；日常订阅建议用体积更小的 `.srs`。
 - 仓库只保存 sing-box 源格式（`.json`）与 CI 产物（`.srs`）；Clash 原文一律不上传，来源写在 README 中。
 
 ## 许可
 
-`gemini` 规则内容版权归上游 [cjsl99/ACL4SSR](https://github.com/cjsl99/ACL4SSR) 所有；其余规则内容版权归上游 [DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata) 所有。本仓库仅做格式收录与转换，供个人配置使用。
+规则内容版权归各上游所有：[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[217heidai/adblockfilters](https://github.com/217heidai/adblockfilters)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)。本仓库仅做格式收录，供个人配置使用。
