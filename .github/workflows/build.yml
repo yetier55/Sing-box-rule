@@ -25,7 +25,13 @@ jobs:
       - name: Validate JSON
         run: |
           set -euo pipefail
-          for f in $(git ls-files '*.json'); do
+          shopt -s nullglob
+          files=(*.json)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::仓库根目录没有 .json 规则集"
+            exit 1
+          fi
+          for f in "${files[@]}"; do
             python3 -c "import json,sys; json.load(open(sys.argv[1],encoding='utf-8'))" "$f"
             echo "OK: $f"
           done
@@ -49,18 +55,29 @@ jobs:
         run: |
           set -euo pipefail
           sing-box version
-          sing-box rule-set compile --output gemini.srs gemini.json
-          ls -l gemini.srs
+          shopt -s nullglob
+          for f in *.json; do
+            out="${f%.json}.srs"
+            echo "compile: $f -> $out"
+            sing-box rule-set compile --output "$out" "$f"
+            ls -l "$out"
+          done
 
       - name: Commit
         run: |
           set -euo pipefail
-          git add gemini.srs
+          shopt -s nullglob
+          out=(*.srs)
+          if [ ${#out[@]} -eq 0 ]; then
+            echo "没有产物，跳过提交"
+            exit 0
+          fi
+          git add -- "${out[@]}"
           if git diff --cached --quiet; then
-            echo "gemini.srs 无变化，跳过提交"
+            echo "产物无变化，跳过提交"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: 重新编译 gemini.srs"
+          git commit -m "chore: 重新编译 ${out[*]}"
           git push
