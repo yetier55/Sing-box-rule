@@ -79,6 +79,10 @@ jobs:
             ls -l "$name.srs"
           done
 
+      - name: Refresh README counts
+        if: steps.diff.outputs.changed != ''
+        run: python3 .github/scripts/update_readme.py
+
       - name: Commit and push
         if: steps.diff.outputs.changed != ''
         env:
@@ -87,7 +91,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- *.json *.srs
+          git add -- *.json *.srs README.md
           if git diff --cached --quiet; then
             echo "无变化，跳过提交"
             exit 0

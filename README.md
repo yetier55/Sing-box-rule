@@ -188,7 +188,7 @@ sing-box rule-set compile --output cn.srs cn.json
 2. 有变化的文件覆盖后先做 JSON 语法校验，再用最新 sing-box 编译成 `.srs`；
 3. 把 `.json` 与 `.srs` 放在同一个提交里推送（提交信息带 `[skip ci]`，不再触发 `build.yml` 重复编译）。
 
-下载失败、JSON 非法或编译失败都会让任务失败且不提交，仓库保持在可用状态。也可以在 Actions 页面手动 `Run workflow` 立即检查一次。
+下载失败、JSON 非法或编译失败都会让任务失败且不提交，仓库保持在可用状态。同步成功时，表格里的条数也会按新文件由 [`.github/scripts/update_readme.py`](.github/scripts/update_readme.py) 自动刷新。也可以在 Actions 页面手动 `Run workflow` 立即检查一次。
 
 ## 注意
 
