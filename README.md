@@ -1,6 +1,6 @@
 # Sing-box-rule
 
-sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤、广告拦截，以及 Google / Gemini 相关域名与 IP。
+sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤、广告拦截，Google / Gemini 相关域名与 IP，以及 WebRTC 相关域名。
 
 ## 文件说明
 
@@ -28,8 +28,10 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`googleip.srs`](googleip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`fcm.json`](fcm.json) | Google FCM 推送域名，共 12 条（12 个 `domain`） |
 | [`fcm.srs`](fcm.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`webrtc.json`](webrtc.json) | WebRTC 相关域名，共 216 条 `domain_suffix` |
+| [`webrtc.srs`](webrtc.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON，把根目录下每个 `*.json` 编译成同名 `.srs` |
-| [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，全部 11 套规则集有更新时自动同步并重新编译 |
+| [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，每日同步范围内的 11 套规则集有更新时自动同步并重新编译 |
 
 ## 规则来源
 
@@ -61,6 +63,14 @@ https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/google
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/googlefcm.json   → fcm
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/google.json      → google
 https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/google-gemini.json → gemini
+```
+
+### xiao4350/sing-box（直接收录，未做转换）
+
+`webrtc` 来自上游的 sing-box 源格式规则集（`version: 3`），原样收录，未改写字段。本仓库仅静态收录，不纳入每日自动同步：
+
+```text
+https://raw.githubusercontent.com/xiao4350/sing-box/main/webrtc.json
 ```
 
 ## 使用方式
@@ -149,6 +159,13 @@ https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/goog
         "format": "binary",
         "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/fcm.srs",
         "update_interval": "1d"
+      },
+      {
+        "type": "remote",
+        "tag": "webrtc",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/webrtc.srs",
+        "update_interval": "1d"
       }
     ],
     "rules": [
@@ -225,15 +242,15 @@ sing-box rule-set compile --output cn.srs cn.json
 2. 有变化的文件覆盖后先做 JSON 语法校验，再用最新 sing-box 编译成 `.srs`；
 3. 把 `.json` 与 `.srs` 放在同一个提交里推送（提交信息带 `[skip ci]`，不再触发 `build.yml` 重复编译）。
 
-下载失败、JSON 非法或编译失败都会让任务失败且不提交，仓库保持在可用状态。同步成功时，表格里的条数也会按新文件由 [`.github/scripts/update_readme.py`](.github/scripts/update_readme.py) 自动刷新。也可以在 Actions 页面手动 `Run workflow` 立即检查一次。
+下载失败、JSON 非法或编译失败都会让任务失败且不提交，仓库保持在可用状态。同步成功时，表格里的条数也会按新文件由 [`.github/scripts/update_readme.py`](.github/scripts/update_readme.py) 自动刷新。也可以在 Actions 页面手动 `Run workflow` 立即检查一次。`webrtc` 为静态收录，不在上述每日同步范围内。
 
 ## 注意
 
-- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`ads` 为 `version: 3`，需要 **sing-box 1.11.0 及以上**；`googleip`、`fcm`、`google`、`gemini` 为 `version: 2`，需要 **sing-box 1.10.0 及以上**。
-- 全部 11 套规则集均由每日同步任务跟随上游，上游更新后无需手动替换。
+- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`ads`、`webrtc` 为 `version: 3`，需要 **sing-box 1.11.0 及以上**；`googleip`、`fcm`、`google`、`gemini` 为 `version: 2`，需要 **sing-box 1.10.0 及以上**。
+- DustinWin、217heidai 与 MetaCubeX 来源的 11 套规则集由每日同步任务跟随上游，上游更新后无需手动替换；`webrtc` 仅静态收录，不参与自动同步。
 - `cn.json` 约 2.5 MB、`cnip.json` 约 250 KB，源格式适合本地自行编译；日常订阅建议用体积更小的 `.srs`。
 - 仓库只保存 sing-box 源格式（`.json`）与 CI 产物（`.srs`）；Clash 原文一律不上传，来源写在 README 中。
 
 ## 许可
 
-规则内容版权归各上游所有：[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[217heidai/adblockfilters](https://github.com/217heidai/adblockfilters)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)。本仓库仅做格式收录，供个人配置使用。
+规则内容版权归各上游所有：[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[217heidai/adblockfilters](https://github.com/217heidai/adblockfilters)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[xiao4350/sing-box](https://github.com/xiao4350/sing-box)。本仓库仅做格式收录，供个人配置使用。
