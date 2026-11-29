@@ -20,7 +20,8 @@
         "www.asusrouter.com",
         "www.miwifi.com",
         "yacd.metacubex.one",
-        "zephyruso.github.io"
+        "zephyruso.github.io",
+        "e2e-sync-test.example"
       ],
       "domain_suffix": [
         "1.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.0.ip6.arpa",
