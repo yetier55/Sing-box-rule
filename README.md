@@ -186,6 +186,25 @@ https://raw.githubusercontent.com/xiao4350/sing-box/main/webrtc.json
 
 `ads` 用于广告拦截，在 `rules` 最前面加 `{"rule_set": ["ads"], "action": "reject"}` 即可（sing-box 1.11 及以上；旧版本用 `"outbound": "block"`）。`fcm` 为 Google FCM 推送域名，需要推送直连或走代理时单独引用，避免被 `ads` 误拦可按需调整顺序。
 
+#### 简写（sing-box 1.14.0 及以上）
+
+`tag` 支持数组，配合 `url` / `path` 中的 `{tag}` 占位符，一个块即可订阅全部 12 套规则集，与上面逐个写出的 12 个块等价：
+
+```json
+{
+  "type": "remote",
+  "format": "binary",
+  "tag": [
+    "cn", "cnip", "private", "privateip", "ai", "gemini", "fakeip-filter", "google", "googleip", "fcm", "ads", "webrtc"
+  ],
+  "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/{tag}.srs",
+  "path": "./rules/{tag}.srs",
+  "update_interval": "1d"
+}
+```
+
+按需删减 `tag` 数组里的名字即可。`path` 可省略，省略时依赖 `experimental.cache_file.enabled` 缓存；保留则会把文件保存到工作目录下的 `rules/`。
+
 ### 源格式订阅
 
 不依赖 `.srs` 产物时可直接加载 JSON，把上面对应 `remote` 块的 `format` 改为 `source`：
