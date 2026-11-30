@@ -1,11 +1,11 @@
 name: Sync upstream rule-sets
 
-# 每天 UTC 20:00（北京时间次日 04:00）检查上游是否有更新。
+# 每天 UTC 05:00（北京时间 13:00）检查上游是否有更新。避开 UTC 20:00 的北美高峰，减少 schedule 延迟或丢弃。
 # ai / cn / cnip / fakeip-filter / private / privateip 六套来自 DustinWin release（$UPSTREAM/<name>.json），
 # ads / googleip / fcm / google / gemini 五套各有独立上游地址，见 Detect 步的 EXTRA_URLS 映射。
 on:
   schedule:
-    - cron: "0 20 * * *"
+    - cron: "0 5 * * *"
   workflow_dispatch:
 
 permissions:

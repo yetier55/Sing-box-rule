@@ -236,7 +236,7 @@ sing-box rule-set compile --output cn.srs cn.json
 
 ### 每日同步上游
 
-`.github/workflows/sync-upstream-rule-sets.yml` 每天 UTC 20:00（北京时间 04:00）运行，处理全部 11 套规则集：
+`.github/workflows/sync-upstream-rule-sets.yml` 每天 UTC 05:00（北京时间 13:00）运行，处理全部 11 套规则集：
 
 1. 按各自上游地址下载 `.json`（DustinWin release 六套走统一 release 地址，`ads`、`google`、`googleip`、`fcm`、`gemini` 走 workflow 里 `EXTRA_URLS` 映射的独立地址），与仓库内文件逐字节比对；
 2. 有变化的文件覆盖后先做 JSON 语法校验，再用最新 sing-box 编译成 `.srs`；
