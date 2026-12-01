@@ -6,15 +6,15 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 
 | 文件 | 说明 |
 | --- | --- |
-| [`ai.json`](ai.json) | AI 服务域名，共 229 条（34 个 `domain` + 4 个 `domain_keyword` + 191 个 `domain_suffix`） |
+| [`ai.json`](ai.json) | AI 服务域名，共 211 条（29 个 `domain` + 182 个 `domain_suffix`） |
 | [`ai.srs`](ai.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cn.json`](cn.json) | 中国大陆域名，共 109682 条（6 个 `domain` + 109676 个 `domain_suffix`） |
+| [`cn.json`](cn.json) | 中国大陆域名，共 110063 条（396 个 `domain` + 109667 个 `domain_suffix`） |
 | [`cn.srs`](cn.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 9520 条 `ip_cidr` |
+| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 9519 条 `ip_cidr` |
 | [`cnip.srs`](cnip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`fakeip-filter.json`](fakeip-filter.json) | FakeIP 过滤域名，共 557 条（467 个 `domain` + 90 个 `domain_suffix`） |
 | [`fakeip-filter.srs`](fakeip-filter.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`private.json`](private.json) | 私有 / 本地域名，共 141 条（18 个 `domain` + 123 个 `domain_suffix`） |
+| [`private.json`](private.json) | 私有 / 本地域名，共 137 条（19 个 `domain` + 118 个 `domain_suffix`） |
 | [`private.srs`](private.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`privateip.json`](privateip.json) | 私有 / 保留 IP 段，共 28 条 `ip_cidr` |
 | [`privateip.srs`](privateip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
