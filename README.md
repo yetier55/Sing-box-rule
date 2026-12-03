@@ -1,6 +1,6 @@
 # Sing-box-rule
 
-sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤、广告拦截，Google / Gemini 相关域名与 IP，以及 WebRTC 相关域名。
+sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤、广告拦截（Adblockfilters 与秋风规则），Google / Gemini 相关域名与 IP，以及 WebRTC 相关域名。
 
 ## 文件说明
 
@@ -22,6 +22,8 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`gemini.srs`](gemini.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`ads.json`](ads.json) | 广告拦截域名，共 241657 条（241657 个 `domain_suffix`） |
 | [`ads.srs`](ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`awavenue-ads.json`](awavenue-ads.json) | 秋风广告域名，共 997 条（968 个 `domain` + 4 个 `domain_keyword` + 12 个 `domain_suffix` + 13 个 `ip_cidr` + 0 个 `domain_regex`） |
+| [`awavenue-ads.srs`](awavenue-ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`google.json`](google.json) | Google 域名，共 1081 条（239 个 `domain` + 840 个 `domain_suffix` + 2 个 `domain_regex`） |
 | [`google.srs`](google.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`googleip.json`](googleip.json) | Google IP 段，共 6915 条 `ip_cidr` |
@@ -31,7 +33,7 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`webrtc.json`](webrtc.json) | WebRTC 相关域名，共 216 条 `domain_suffix` |
 | [`webrtc.srs`](webrtc.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON，把根目录下每个 `*.json` 编译成同名 `.srs` |
-| [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，每日同步范围内的 11 套规则集有更新时自动同步并重新编译 |
+| [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，每日同步范围内的 12 套规则集有更新时自动同步并重新编译 |
 
 ## 规则来源
 
@@ -52,6 +54,14 @@ https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/
 
 ```text
 https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblocksingbox.json
+```
+
+### TG-Twilight/AWAvenue-Ads-Rule（直接收录，未做转换）
+
+`awavenue-ads`（[秋风广告规则](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)）来自上游的 sing-box 源格式规则集（`version: 3`），原样收录，未改写字段：
+
+```text
+https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Singbox.json
 ```
 
 ### MetaCubeX/meta-rules-dat（直接收录，未做转换）
@@ -141,6 +151,13 @@ https://raw.githubusercontent.com/xiao4350/sing-box/main/webrtc.json
       },
       {
         "type": "remote",
+        "tag": "awavenue-ads",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/awavenue-ads.srs",
+        "update_interval": "1d"
+      },
+      {
+        "type": "remote",
         "tag": "google",
         "format": "binary",
         "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/google.srs",
@@ -184,18 +201,18 @@ https://raw.githubusercontent.com/xiao4350/sing-box/main/webrtc.json
 
 `fakeip-filter` 通常用在 `dns.rules` 中，放在 FakeIP 规则之前，命中的域名改用真实 DNS 解析（例如 `"server": "local"`），不分配 FakeIP 地址。
 
-`ads` 用于广告拦截，在 `rules` 最前面加 `{"rule_set": ["ads"], "action": "reject"}` 即可（sing-box 1.11 及以上；旧版本用 `"outbound": "block"`）。`fcm` 为 Google FCM 推送域名，需要推送直连或走代理时单独引用，避免被 `ads` 误拦可按需调整顺序。
+`ads` 与 `awavenue-ads` 用于广告拦截，在 `rules` 最前面加 `{"rule_set": ["ads", "awavenue-ads"], "action": "reject"}` 即可（sing-box 1.11 及以上；旧版本用 `"outbound": "block"`）。`fcm` 为 Google FCM 推送域名，需要推送直连或走代理时单独引用，避免被 `ads` 误拦可按需调整顺序。
 
 #### 简写（sing-box 1.14.0 及以上）
 
-`tag` 支持数组，配合 `url` / `path` 中的 `{tag}` 占位符，一个块即可订阅全部 12 套规则集，与上面逐个写出的 12 个块等价：
+`tag` 支持数组，配合 `url` / `path` 中的 `{tag}` 占位符，一个块即可订阅全部 13 套规则集，与上面逐个写出的 13 个块等价：
 
 ```json
 {
   "type": "remote",
   "format": "binary",
   "tag": [
-    "cn", "cnip", "private", "privateip", "ai", "gemini", "fakeip-filter", "google", "googleip", "fcm", "ads", "webrtc"
+    "cn", "cnip", "private", "privateip", "ai", "gemini", "fakeip-filter", "google", "googleip", "fcm", "ads", "awavenue-ads", "webrtc"
   ],
   "url": "https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/{tag}.srs",
   "path": "./rules/{tag}.srs",
@@ -255,9 +272,9 @@ sing-box rule-set compile --output cn.srs cn.json
 
 ### 每日同步上游
 
-`.github/workflows/sync-upstream-rule-sets.yml` 每天 UTC 05:00（北京时间 13:00）运行，处理全部 11 套规则集：
+`.github/workflows/sync-upstream-rule-sets.yml` 每天 UTC 05:00（北京时间 13:00）运行，处理全部 12 套规则集：
 
-1. 按各自上游地址下载 `.json`（DustinWin release 六套走统一 release 地址，`ads`、`google`、`googleip`、`fcm`、`gemini` 走 workflow 里 `EXTRA_URLS` 映射的独立地址），与仓库内文件逐字节比对；
+1. 按各自上游地址下载 `.json`（DustinWin release 六套走统一 release 地址，`ads`、`awavenue-ads`、`google`、`googleip`、`fcm`、`gemini` 走 workflow 里 `EXTRA_URLS` 映射的独立地址），与仓库内文件逐字节比对；
 2. 有变化的文件覆盖后先做 JSON 语法校验，再用最新 sing-box 编译成 `.srs`；
 3. 把 `.json` 与 `.srs` 放在同一个提交里推送（提交信息带 `[skip ci]`，不再触发 `build.yml` 重复编译）。
 
@@ -265,11 +282,11 @@ sing-box rule-set compile --output cn.srs cn.json
 
 ## 注意
 
-- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`ads`、`webrtc` 为 `version: 3`，需要 **sing-box 1.11.0 及以上**；`googleip`、`fcm`、`google`、`gemini` 为 `version: 2`，需要 **sing-box 1.10.0 及以上**。
-- DustinWin、217heidai 与 MetaCubeX 来源的 11 套规则集由每日同步任务跟随上游，上游更新后无需手动替换；`webrtc` 仅静态收录，不参与自动同步。
+- `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`ads`、`awavenue-ads`、`webrtc` 为 `version: 3`，需要 **sing-box 1.11.0 及以上**；`googleip`、`fcm`、`google`、`gemini` 为 `version: 2`，需要 **sing-box 1.10.0 及以上**。
+- DustinWin、217heidai、TG-Twilight 与 MetaCubeX 来源的 12 套规则集由每日同步任务跟随上游，上游更新后无需手动替换；`webrtc` 仅静态收录，不参与自动同步。
 - `cn.json` 约 2.5 MB、`cnip.json` 约 250 KB，源格式适合本地自行编译；日常订阅建议用体积更小的 `.srs`。
 - 仓库只保存 sing-box 源格式（`.json`）与 CI 产物（`.srs`）；Clash 原文一律不上传，来源写在 README 中。
 
 ## 许可
 
-规则内容版权归各上游所有：[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[217heidai/adblockfilters](https://github.com/217heidai/adblockfilters)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[xiao4350/sing-box](https://github.com/xiao4350/sing-box)。本仓库仅做格式收录，供个人配置使用。
+规则内容版权归各上游所有：[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[217heidai/adblockfilters](https://github.com/217heidai/adblockfilters)、[TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[xiao4350/sing-box](https://github.com/xiao4350/sing-box)。本仓库仅做格式收录，供个人配置使用。

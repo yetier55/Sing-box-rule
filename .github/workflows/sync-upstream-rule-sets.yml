@@ -2,7 +2,7 @@ name: Sync upstream rule-sets
 
 # 每天 UTC 05:00（北京时间 13:00）检查上游是否有更新。避开 UTC 20:00 的北美高峰，减少 schedule 延迟或丢弃。
 # ai / cn / cnip / fakeip-filter / private / privateip 六套来自 DustinWin release（$UPSTREAM/<name>.json），
-# ads / googleip / fcm / google / gemini 五套各有独立上游地址，见 Detect 步的 EXTRA_URLS 映射。
+# ads / awavenue-ads / googleip / fcm / google / gemini 六套各有独立上游地址，见 Detect 步的 EXTRA_URLS 映射。
 on:
   schedule:
     - cron: "0 5 * * *"
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 20
     env:
       UPSTREAM: https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset
-      RULESETS: ai cn cnip fakeip-filter private privateip ads googleip fcm google gemini
+      RULESETS: ai cn cnip fakeip-filter private privateip ads awavenue-ads googleip fcm google gemini
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,6 +34,7 @@ jobs:
           # 独立上游地址的规则集；未列出的名字默认取 $UPSTREAM/<name>.json
           declare -A EXTRA_URLS=(
             [ads]="https://raw.githubusercontent.com/217heidai/adblockfilters/main/rules/adblocksingbox.json"
+            [awavenue-ads]="https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/AWAvenue-Ads-Rule-Singbox.json"
             [googleip]="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/google.json"
             [fcm]="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/googlefcm.json"
             [google]="https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/google.json"
