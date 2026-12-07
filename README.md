@@ -8,9 +8,9 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | --- | --- |
 | [`ai.json`](ai.json) | AI 服务域名，共 217 条（29 个 `domain` + 188 个 `domain_suffix`） |
 | [`ai.srs`](ai.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cn.json`](cn.json) | 中国大陆域名，共 109979 条（396 个 `domain` + 109583 个 `domain_suffix`） |
+| [`cn.json`](cn.json) | 中国大陆域名，共 109500 条（396 个 `domain` + 109104 个 `domain_suffix`） |
 | [`cn.srs`](cn.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 6112 条 `ip_cidr` |
+| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 6113 条 `ip_cidr` |
 | [`cnip.srs`](cnip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`fakeip-filter.json`](fakeip-filter.json) | FakeIP 过滤域名，共 557 条（467 个 `domain` + 90 个 `domain_suffix`） |
 | [`fakeip-filter.srs`](fakeip-filter.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
