@@ -6,13 +6,13 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 
 | 文件 | 说明 |
 | --- | --- |
-| [`ai.json`](ai.json) | AI 服务域名，共 217 条（29 个 `domain` + 188 个 `domain_suffix`） |
+| [`ai.json`](ai.json) | AI 服务域名，共 219 条（29 个 `domain` + 190 个 `domain_suffix`） |
 | [`ai.srs`](ai.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cn.json`](cn.json) | 中国大陆域名，共 108827 条（396 个 `domain` + 108431 个 `domain_suffix`） |
+| [`cn.json`](cn.json) | 中国大陆域名，共 108825 条（396 个 `domain` + 108429 个 `domain_suffix`） |
 | [`cn.srs`](cn.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 6110 条 `ip_cidr` |
+| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 6106 条 `ip_cidr` |
 | [`cnip.srs`](cnip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`fakeip-filter.json`](fakeip-filter.json) | FakeIP 过滤域名，共 557 条（467 个 `domain` + 90 个 `domain_suffix`） |
+| [`fakeip-filter.json`](fakeip-filter.json) | FakeIP 过滤域名，共 554 条（466 个 `domain` + 88 个 `domain_suffix`） |
 | [`fakeip-filter.srs`](fakeip-filter.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`private.json`](private.json) | 私有 / 本地域名，共 137 条（19 个 `domain` + 118 个 `domain_suffix`） |
 | [`private.srs`](private.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
@@ -26,7 +26,7 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`awavenue-ads.srs`](awavenue-ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`google.json`](google.json) | Google 域名，共 1081 条（239 个 `domain` + 840 个 `domain_suffix` + 2 个 `domain_regex`） |
 | [`google.srs`](google.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`googleip.json`](googleip.json) | Google IP 段，共 6788 条 `ip_cidr` |
+| [`googleip.json`](googleip.json) | Google IP 段，共 6681 条 `ip_cidr` |
 | [`googleip.srs`](googleip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`fcm.json`](fcm.json) | Google FCM 推送域名，共 12 条（12 个 `domain`） |
 | [`fcm.srs`](fcm.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
