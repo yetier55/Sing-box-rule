@@ -26,7 +26,7 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`awavenue-ads.srs`](awavenue-ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`google.json`](google.json) | Google 域名，共 1090 条（245 个 `domain` + 843 个 `domain_suffix` + 2 个 `domain_regex`） |
 | [`google.srs`](google.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`googleip.json`](googleip.json) | Google IP 段，共 6681 条 `ip_cidr` |
+| [`googleip.json`](googleip.json) | Google IP 段，共 6663 条 `ip_cidr` |
 | [`googleip.srs`](googleip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`fcm.json`](fcm.json) | Google FCM 推送域名，共 12 条（12 个 `domain`） |
 | [`fcm.srs`](fcm.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
