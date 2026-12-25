@@ -6,25 +6,25 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 
 | 文件 | 说明 |
 | --- | --- |
-| [`ai.json`](ai.json) | AI 服务域名，共 240 条（35 个 `domain` + 205 个 `domain_suffix`） |
+| [`ai.json`](ai.json) | AI 服务域名，共 243 条（44 个 `domain` + 199 个 `domain_suffix`） |
 | [`ai.srs`](ai.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cn.json`](cn.json) | 中国大陆域名，共 108479 条（401 个 `domain` + 108078 个 `domain_suffix`） |
+| [`cn.json`](cn.json) | 中国大陆域名，共 108417 条（401 个 `domain` + 108016 个 `domain_suffix`） |
 | [`cn.srs`](cn.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 9541 条 `ip_cidr` |
+| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 9527 条 `ip_cidr` |
 | [`cnip.srs`](cnip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`fakeip-filter.json`](fakeip-filter.json) | FakeIP 过滤域名，共 554 条（466 个 `domain` + 88 个 `domain_suffix`） |
 | [`fakeip-filter.srs`](fakeip-filter.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`private.json`](private.json) | 私有 / 本地域名，共 137 条（19 个 `domain` + 118 个 `domain_suffix`） |
+| [`private.json`](private.json) | 私有 / 本地域名，共 140 条（14 个 `domain` + 126 个 `domain_suffix`） |
 | [`private.srs`](private.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`privateip.json`](privateip.json) | 私有 / 保留 IP 段，共 28 条 `ip_cidr` |
 | [`privateip.srs`](privateip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`gemini.json`](gemini.json) | Gemini / Google AI 相关域名，共 58 条（22 个 `domain` + 36 个 `domain_suffix`） |
+| [`gemini.json`](gemini.json) | Gemini / Google AI 相关域名，共 61 条（31 个 `domain` + 30 个 `domain_suffix`） |
 | [`gemini.srs`](gemini.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`ads.json`](ads.json) | 广告拦截域名，共 241657 条（241657 个 `domain_suffix`） |
 | [`ads.srs`](ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`awavenue-ads.json`](awavenue-ads.json) | 秋风广告域名，共 997 条（968 个 `domain` + 4 个 `domain_keyword` + 12 个 `domain_suffix` + 13 个 `ip_cidr` + 0 个 `domain_regex`） |
 | [`awavenue-ads.srs`](awavenue-ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`google.json`](google.json) | Google 域名，共 970 条（125 个 `domain` + 843 个 `domain_suffix` + 2 个 `domain_regex`） |
+| [`google.json`](google.json) | Google 域名，共 971 条（125 个 `domain` + 844 个 `domain_suffix` + 2 个 `domain_regex`） |
 | [`google.srs`](google.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`googleip.json`](googleip.json) | Google IP 段，共 6698 条 `ip_cidr` |
 | [`googleip.srs`](googleip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
