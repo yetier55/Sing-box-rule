@@ -22,7 +22,7 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`gemini.srs`](gemini.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`ads.json`](ads.json) | 广告拦截域名，共 241657 条（241657 个 `domain_suffix`） |
 | [`ads.srs`](ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`awavenue-ads.json`](awavenue-ads.json) | 秋风广告域名，共 997 条（968 个 `domain` + 4 个 `domain_keyword` + 12 个 `domain_suffix` + 13 个 `ip_cidr` + 0 个 `domain_regex`） |
+| [`awavenue-ads.json`](awavenue-ads.json) | 秋风广告域名，共 1013 条（982 个 `domain` + 4 个 `domain_keyword` + 14 个 `domain_suffix` + 13 个 `ip_cidr` + 0 个 `domain_regex`） |
 | [`awavenue-ads.srs`](awavenue-ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`google.json`](google.json) | Google 域名，共 971 条（125 个 `domain` + 844 个 `domain_suffix` + 2 个 `domain_regex`） |
 | [`google.srs`](google.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
