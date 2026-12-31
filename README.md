@@ -6,11 +6,11 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 
 | 文件 | 说明 |
 | --- | --- |
-| [`ai.json`](ai.json) | AI 服务域名，共 246 条（45 个 `domain` + 201 个 `domain_suffix`） |
+| [`ai.json`](ai.json) | AI 服务域名，共 247 条（45 个 `domain` + 202 个 `domain_suffix`） |
 | [`ai.srs`](ai.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cn.json`](cn.json) | 中国大陆域名，共 108433 条（402 个 `domain` + 108031 个 `domain_suffix`） |
+| [`cn.json`](cn.json) | 中国大陆域名，共 108432 条（402 个 `domain` + 108030 个 `domain_suffix`） |
 | [`cn.srs`](cn.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 9551 条 `ip_cidr` |
+| [`cnip.json`](cnip.json) | 中国大陆 IP 段，共 9546 条 `ip_cidr` |
 | [`cnip.srs`](cnip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`fakeip-filter.json`](fakeip-filter.json) | FakeIP 过滤域名，共 554 条（466 个 `domain` + 88 个 `domain_suffix`） |
 | [`fakeip-filter.srs`](fakeip-filter.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
@@ -22,11 +22,11 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`gemini.srs`](gemini.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`ads.json`](ads.json) | 广告拦截域名，共 241657 条（241657 个 `domain_suffix`） |
 | [`ads.srs`](ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`awavenue-ads.json`](awavenue-ads.json) | 秋风广告域名，共 1031 条（1000 个 `domain` + 4 个 `domain_keyword` + 14 个 `domain_suffix` + 13 个 `ip_cidr` + 0 个 `domain_regex`） |
+| [`awavenue-ads.json`](awavenue-ads.json) | 秋风广告域名，共 1042 条（1011 个 `domain` + 4 个 `domain_keyword` + 14 个 `domain_suffix` + 13 个 `ip_cidr` + 0 个 `domain_regex`） |
 | [`awavenue-ads.srs`](awavenue-ads.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`google.json`](google.json) | Google 域名，共 986 条（125 个 `domain` + 859 个 `domain_suffix` + 2 个 `domain_regex`） |
+| [`google.json`](google.json) | Google 域名，共 988 条（125 个 `domain` + 861 个 `domain_suffix` + 2 个 `domain_regex`） |
 | [`google.srs`](google.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
-| [`googleip.json`](googleip.json) | Google IP 段，共 6698 条 `ip_cidr` |
+| [`googleip.json`](googleip.json) | Google IP 段，共 6733 条 `ip_cidr` |
 | [`googleip.srs`](googleip.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`fcm.json`](fcm.json) | Google FCM 推送域名，共 12 条（12 个 `domain`） |
 | [`fcm.srs`](fcm.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
