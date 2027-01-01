@@ -3,6 +3,7 @@ name: Sync upstream rule-sets
 # 每天 UTC 05:00（北京时间 13:00）检查上游是否有更新。避开 UTC 20:00 的北美高峰，减少 schedule 延迟或丢弃。
 # ai / cn / cnip / fakeip-filter / private / privateip 六套来自 DustinWin release（$UPSTREAM/<name>.json），
 # ads / awavenue-ads / googleip / fcm / google / gemini 六套各有独立上游地址，见 Detect 步的 EXTRA_URLS 映射。
+# 另由 sync-geo-databases job 每日同步 appshubcc/bett-rules 的 4 个全量地理数据库（.db / .mmdb）。
 on:
   schedule:
     - cron: "0 5 * * *"
@@ -122,6 +123,91 @@ jobs:
               exit 0
             fi
             git commit --quiet -m "chore: 同步上游规则集 ${CHANGED} [skip ci]"
+            if git push --quiet origin HEAD:main; then
+              echo "已推送 $(git log -1 --format=%h)"
+              exit 0
+            fi
+            echo "推送竞争，第 ${attempt} 次重试"
+            sleep 5
+          done
+          echo "多次重试仍无法推送" >&2
+          exit 1
+  sync-geo-databases:
+    needs: sync
+    # 与 sync 串行以避免并发 push 竞争；即使规则集上游临时失败，仍继续检查地理数据库
+    if: ${{ always() && needs.sync.result != 'cancelled' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      BETT_RELEASE: https://github.com/appshubcc/bett-rules/releases/download/latest
+      GEO_DBS: geoip.db geosite.db country.mmdb GeoLite2-ASN.mmdb
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download and verify bett-rules databases
+        run: |
+          set -euo pipefail
+          mkdir -p upstream-geo
+          cd upstream-geo
+          for f in $GEO_DBS; do
+            echo "==> 下载 $f"
+            curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 -H "Cache-Control: no-cache" \
+              "$BETT_RELEASE/$f" -o "$f"
+            curl -fsSL --retry 3 --retry-all-errors --connect-timeout 20 -H "Cache-Control: no-cache" \
+              "$BETT_RELEASE/$f.sha256sum" -o "$f.sha256sum"
+          done
+          for f in $GEO_DBS; do
+            sha256sum -c "$f.sha256sum"
+          done
+
+      - name: Detect changes
+        id: diff
+        run: |
+          set -euo pipefail
+          changed=()
+          for f in $GEO_DBS; do
+            if cmp -s "upstream-geo/$f" "$f"; then
+              echo "未变化: $f"
+            else
+              echo "发现更新: $f"
+              cp "upstream-geo/$f" "$f"
+              changed+=("$f")
+            fi
+          done
+          if [ ${#changed[@]} -eq 0 ]; then
+            echo "changed=" >> "$GITHUB_OUTPUT"
+            echo "上游无更新"
+          else
+            echo "changed=${changed[*]}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit and push
+        if: steps.diff.outputs.changed != ''
+        env:
+          CHANGED: ${{ steps.diff.outputs.changed }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          staging=$(mktemp -d)
+          files=""
+          for f in $CHANGED; do
+            files="$files $f"
+          done
+          for f in $files; do cp -- "$f" "$staging/$f"; done
+
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            for f in $files; do cp -- "$staging/$f" "$f"; done
+            git add -- $files
+            if git diff --cached --quiet; then
+              echo "上游内容与仓库一致，无需提交"
+              exit 0
+            fi
+            git commit --quiet -m "chore: 同步 bett-rules 地理数据库 ${CHANGED} [skip ci]"
             if git push --quiet origin HEAD:main; then
               echo "已推送 $(git log -1 --format=%h)"
               exit 0

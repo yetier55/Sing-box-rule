@@ -1,6 +1,6 @@
 # Sing-box-rule
 
-sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤、广告拦截（Adblockfilters 与秋风规则），Google / Gemini 相关域名与 IP，以及 WebRTC 相关域名。
+sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域名与 IP、私有网络、FakeIP 过滤、广告拦截（Adblockfilters 与秋风规则），Google / Gemini 相关域名与 IP，以及 WebRTC 相关域名。另收录 appshubcc/bett-rules 的 4 个全量地理数据库（sing-box `geoip.db` / `geosite.db`、`country.mmdb`、`GeoLite2-ASN.mmdb`）。
 
 ## 文件说明
 
@@ -32,8 +32,12 @@ sing-box 可直接使用的规则集（rule-set）：AI 服务、中国大陆域
 | [`fcm.srs`](fcm.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
 | [`webrtc.json`](webrtc.json) | WebRTC 相关域名，共 216 条 `domain_suffix` |
 | [`webrtc.srs`](webrtc.srs) | 由 GitHub Actions 自动编译的二进制规则集，加载更快 |
+| [`geoip.db`](geoip.db) | sing-box 全量 GeoIP 数据库（含各国/地区代码及 `geoip:private`），来自 appshubcc/bett-rules |
+| [`geosite.db`](geosite.db) | sing-box 全量 GeoSite 数据库，来自 appshubcc/bett-rules |
+| [`country.mmdb`](country.mmdb) | MaxMind 全量国家/地区 IP 数据库（MMDB），来自 appshubcc/bett-rules |
+| [`GeoLite2-ASN.mmdb`](GeoLite2-ASN.mmdb) | 全量 ASN 数据库（全球自治系统号及组织名称，MMDB），来自 appshubcc/bett-rules |
 | [`.github/workflows/build.yml`](.github/workflows/build.yml) | CI：校验 JSON，把根目录下每个 `*.json` 编译成同名 `.srs` |
-| [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，每日同步范围内的 12 套规则集有更新时自动同步并重新编译 |
+| [`.github/workflows/sync-upstream-rule-sets.yml`](.github/workflows/sync-upstream-rule-sets.yml) | CI：每天检查上游，12 套规则集与 4 个 bett-rules 地理数据库有更新时自动同步（规则集同时重新编译） |
 
 ## 规则来源
 
@@ -82,6 +86,20 @@ https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/goog
 ```text
 https://raw.githubusercontent.com/xiao4350/sing-box/main/webrtc.json
 ```
+
+### appshubcc/bett-rules（数据库原样收录）
+
+`geoip.db`、`geosite.db`、`country.mmdb`、`GeoLite2-ASN.mmdb` 四个全量地理数据库直接收录自上游 `latest` release，未做转换，并附带上游 `.sha256sum` 在同步时校验完整性：
+
+```text
+https://github.com/appshubcc/bett-rules/releases/download/latest/geoip.db
+https://github.com/appshubcc/bett-rules/releases/download/latest/geosite.db
+https://github.com/appshubcc/bett-rules/releases/download/latest/country.mmdb
+https://github.com/appshubcc/bett-rules/releases/download/latest/GeoLite2-ASN.mmdb
+```
+
+- `geoip.db` / `geosite.db`：sing-box 地理数据库格式（供使用 `.db` 地理库的旧版 sing-box 配置使用；新版 sing-box 1.8+ 推荐用上方 `.srs` 规则集）。
+- `country.mmdb` / `GeoLite2-ASN.mmdb`：MaxMind MMDB 格式，供支持 MMDB 的客户端或工具加载。
 
 ## 使用方式
 
@@ -259,6 +277,17 @@ https://raw.githubusercontent.com/xiao4350/sing-box/main/webrtc.json
 sing-box rule-set compile --output cn.srs cn.json
 ```
 
+### 地理数据库直链
+
+需要 `.db` / `.mmdb` 文件时可直接引用以下地址（已纳入每日自动同步）：
+
+```text
+https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/geoip.db
+https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/geosite.db
+https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/country.mmdb
+https://raw.githubusercontent.com/yetier55/Sing-box-rule/main/GeoLite2-ASN.mmdb
+```
+
 ## 自动构建
 
 `.github/workflows/build.yml` 在每次推送（`**.srs` 除外）时：
@@ -280,13 +309,15 @@ sing-box rule-set compile --output cn.srs cn.json
 
 下载失败、JSON 非法或编译失败都会让任务失败且不提交，仓库保持在可用状态。同步成功时，表格里的条数也会按新文件由 [`.github/scripts/update_readme.py`](.github/scripts/update_readme.py) 自动刷新。也可以在 Actions 页面手动 `Run workflow` 立即检查一次。`webrtc` 为静态收录，不在上述每日同步范围内。
 
+同一 workflow 中的 `sync-geo-databases` job 会在规则集同步后串行运行：从 appshubcc/bett-rules 的 `latest` release 下载上述 4 个 `.db` / `.mmdb` 及对应 `.sha256sum`，先执行 `sha256sum -c` 校验完整性，再与仓库文件逐字节比对，仅在有变化时覆盖并推送（提交带 `[skip ci]`）。下载失败或校验不通过时不提交，仓库保持原状。
+
 ## 注意
 
 - `ai`、`cn`、`cnip`、`fakeip-filter`、`private`、`privateip` 使用上游的 `version: 5`，需要 **sing-box 1.14.0 及以上**；`ads`、`awavenue-ads`、`webrtc` 为 `version: 3`，需要 **sing-box 1.11.0 及以上**；`googleip`、`fcm`、`google`、`gemini` 为 `version: 2`，需要 **sing-box 1.10.0 及以上**。
-- DustinWin、217heidai、TG-Twilight 与 MetaCubeX 来源的 12 套规则集由每日同步任务跟随上游，上游更新后无需手动替换；`webrtc` 仅静态收录，不参与自动同步。
+- DustinWin、217heidai、TG-Twilight 与 MetaCubeX 来源的 12 套规则集，以及 appshubcc/bett-rules 的 4 个地理数据库均由每日同步任务跟随上游，上游更新后无需手动替换；`webrtc` 仅静态收录，不参与自动同步。
 - `cn.json` 约 2.5 MB、`cnip.json` 约 250 KB，源格式适合本地自行编译；日常订阅建议用体积更小的 `.srs`。
-- 仓库只保存 sing-box 源格式（`.json`）与 CI 产物（`.srs`）；Clash 原文一律不上传，来源写在 README 中。
+- 仓库规则集只保存 sing-box 源格式（`.json`）与 CI 产物（`.srs`），另收录 4 个地理数据库（`.db` / `.mmdb`）；Clash 原文一律不上传，来源写在 README 中。
 
 ## 许可
 
-规则内容版权归各上游所有：[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[217heidai/adblockfilters](https://github.com/217heidai/adblockfilters)、[TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[xiao4350/sing-box](https://github.com/xiao4350/sing-box)。本仓库仅做格式收录，供个人配置使用。
+规则内容版权归各上游所有：[DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata)、[217heidai/adblockfilters](https://github.com/217heidai/adblockfilters)、[TG-Twilight/AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule)、[MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)、[xiao4350/sing-box](https://github.com/xiao4350/sing-box)、[appshubcc/bett-rules](https://github.com/appshubcc/bett-rules)。本仓库仅做格式收录，供个人配置使用。
